@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ohm's Law Simulator with Lightbulb & Power</title>
+  <style>
+    :root {
+      --bg-color: #e2e8f0;
+      --card-bg: #ffffff;
+      --panel-bg: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --accent-v: #2563eb;
+      --accent-i: #16a34a;
+      --accent-r: #d97706;
+      --accent-p: #9333ea;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+
+    .simulator-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      max-width: 550px;
+      width: 100%;
+      padding: 24px;
+    }
+
+    h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0 0 16px 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .circuit-box {
+      background: var(--panel-bg);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      display: block;
+    }
+
+    .control-group {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .label-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="number"] {
+      width: 85px;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: right;
+      background: #ffffff;
+    }
+
+    .unit {
+      font-weight: 600;
+      color: var(--text-muted);
+      width: 18px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-step {
+      background: #e2e8f0;
+      color: var(--text-main);
+      width: 28px;
+      height: 28px;
+      font-size: 1.05rem;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn-step:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-calc {
+      padding: 6px 10px;
+      color: #ffffff;
+      font-size: 0.82rem;
+      margin-left: 4px;
+    }
+
+    .btn-v { background-color: var(--accent-v); }
+    .btn-i { background-color: var(--accent-i); }
+    .btn-r { background-color: var(--accent-r); }
+
+    .btn-calc:hover {
+      opacity: 0.9;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .status-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .power-badge {
+      font-weight: 700;
+      color: var(--accent-p);
+      background: #f3e8ff;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .formula-badge {
+      font-family: monospace;
+      background: #e2e8f0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<div class="simulator-card">
+  <h2>Ohm's Law & Power Simulator</h2>
+  <p class="subtitle">Adjust values independently, then click <strong>Calculate</strong> on any variable.</p>
+
+  <!-- Animated Circuit Diagram with Lightbulb -->
+  <div class="circuit-box">
+    <svg viewBox="0 0 460 205" xmlns="http://w3.org">
+      <defs>
+        <radialGradient id="bulb-glow" cx="50%" cy="50%" r="50%">
+          <stop id="glow-inner" offset="0%" stop-color="#facc15" stop-opacity="0.85" />
+          <stop id="glow-mid" offset="50%" stop-color="#eab308" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Circuit Wire Loop -->
+      <rect x="75" y="42" width="310" height="125" rx="12" fill="none" stroke="#94a3b8" stroke-width="4" />
+
+      <!-- Animated Current Electrons -->
+      <rect id="current-flow" x="75" y="42" width="310" height="125" rx="12" fill="none"
+            stroke="#16a34a" stroke-width="4" stroke-dasharray="6 18" stroke-linecap="round" />
+
+      <!-- Lightbulb Brightness Halo (Top Center) -->
+      <circle id="bulb-halo" cx="230" cy="42" r="42" fill="url(#bulb-glow)" opacity="0.2" />
+
+      <!-- Lightbulb Glass & Filament -->
+      <circle id="bulb-glass" cx="230" cy="42" r="16" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+      <path d="M 224 48 L 224 41 L 227 37 L 230 41 L 233 37 L 236 41 L 236 48"
+            fill="none" id="bulb-filament" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+      <rect x="223" y="56" width="14" height="6" rx="2" fill="#64748b" />
+
+      <!-- Power & Current Labels -->
+      <text id="svg-p-label" x="230" y="15" fill="#9333ea" font-size="12" font-weight="bold" text-anchor="middle">Power = 24 W</text>
+      <rect x="185" y="156" width="90" height="22" rx="4" fill="#f8fafc" />
+      <text id="svg-i-label" x="230" y="171" fill="#16a34a" font-size="13" font-weight="bold" text-anchor="middle">I = 2 A</text>
+
+      <!-- Battery Source (Left Side) -->
+      <rect x="57" y="75" width="36" height="60" fill="#f8fafc" />
+      <line x1="59" y1="92" x2="91" y2="92" stroke="#2563eb" stroke-width="4" />
+      <line x1="67" y1="103" x2="83" y2="103" stroke="#60a5fa" stroke-width="3" />
+      <line x1="59" y1="114" x2="91" y2="114" stroke="#2563eb" stroke-width="4" />
+      <line x1="67" y1="125" x2="83" y2="125" stroke="#60a5fa" stroke-width="3" />
+      <text x="46" y="86" fill="#2563eb" font-size="13" font-weight="bold">+</text>
+      <text x="47" y="134" fill="#64748b" font-size="14" font-weight="bold">−</text>
+      <text id="svg-v-label" x="34" y="110" fill="#2563eb" font-size="13" font-weight="bold" text-anchor="end">12 V</text>
+
+      <!-- Resistor Zigzag (Right Side) -->
+      <rect x="370" y="70" width="30" height="70" fill="#f8fafc" />
+      <polyline id="resistor-zigzag"
+        points="385,70 385,78 395,83 375,92 395,101 375,110 395,119 375,128 385,133 385,140"
+        fill="none" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round" />
+      <text id="svg-r-label" x="406" y="110" fill="#d97706" font-size="13" font-weight="bold" text-anchor="start">6 Ω</text>
+    </svg>
+  </div>
+
+  <!-- Voltage (V) -->
+  <div class="control-group">
+    <div class="control-header">
+      <span class="label-title" style="color: var(--accent-v);">Voltage (V)</span>
+      <div class="input-actions">
+        <button class="btn-step" onclick="stepValue('v', -1)">-</button>
+        <input type="number" id="num-v" value="12" step="any" oninput="syncSlider('v')">
+        <span class="unit">V</span>
+        <button class="btn-step" onclick="stepValue('v', 1)">+</button>
+        <button class="btn-calc btn-v" onclick="calculate('v')">Calculate V</button>
+      </div>
+    </div>
+    <input type="range" id="range-v" min="0" max="240" step="1" value="12" oninput="syncInput('v')">
+  </div>
+
+  <!-- Current (I) -->
+  <div class="control-group">
+    <div class="control-header">
+      <span class="label-title" style="color: var(--accent-i);">Current (I)</span>
+      <div class="input-actions">
+        <button class="btn-step" onclick="stepValue('i', -1)">-</button>
+        <input type="number" id="num-i" value="2" step="any" oninput="syncSlider('i')">
+        <span class="unit">A</span>
+        <button class="btn-step" onclick="stepValue('i', 1)">+</button>
+        <button class="btn-calc btn-i" onclick="calculate('i')">Calculate I</button>
+      </div>
+    </div>
+    <input type="range" id="range-i" min="0" max="100" step="1" value="2" oninput="syncInput('i')">
+  </div>
+
+  <!-- Resistance (R) -->
+  <div class="control-group">
+    <div class="control-header">
+      <span class="label-title" style="color: var(--accent-r);">Resistance (R)</span>
+      <div class="input-actions">
+        <button class="btn-step" onclick="stepValue('r', -1)">-</button>
+        <input type="number" id="num-r" value="6" step="any" oninput="syncSlider('r')">
+        <span class="unit">Ω</span>
+        <button class="btn-step" onclick="stepValue('r', 1)">+</button>
+        <button class="btn-calc btn-r" onclick="calculate('r')">Calculate R</button>
+      </div>
+    </div>
+    <input type="range" id="range-r" min="0" max="1000" step="1" value="6" oninput="syncInput('r')">
+  </div>
+
+  <div class="status-bar">
+    <span id="status-text">Ready to calculate</span>
+    <div class="badges">
+      <span class="power-badge" id="power-display">P = 24 W</span>
+      <span class="formula-badge" id="formula-display">R = V / I</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let dashOffset = 0;
+
+  function animateCircuit() {
+    const iVal = Math.max(0, parseFloat(document.getElementById('num-i').value) || 0);
+    const flowEl = document.getElementById('current-flow');
+
+    if (iVal > 0) {
+      const speed = Math.min(8, 0.3 + iVal * 0.15);
+      dashOffset -= speed;
+      flowEl.style.strokeDashoffset = dashOffset;
+      flowEl.style.opacity = "1";
+    } else {
+      flowEl.style.opacity = "0.15";
+    }
+
+    requestAnimationFrame(animateCircuit);
+  }
+
+  function formatNumber(val) {
+    return Number.isInteger(val) ? val : parseFloat(val.toFixed(4));
+  }
+
+  function updateDiagramAndPower() {
+    const v = Math.max(0, parseFloat(document.getElementById('num-v').value) || 0);
+    const i = Math.max(0, parseFloat(document.getElementById('num-i').value) || 0);
+    const r = Math.max(0, parseFloat(document.getElementById('num-r').value) || 0);
+    const watts = formatNumber(v * i);
+
+    // Update SVG & Status Bar labels
+    document.getElementById('svg-v-label').textContent = `${v} V`;
+    document.getElementById('svg-i-label').textContent = `I = ${i} A`;
+    document.getElementById('svg-r-label').textContent = `${r} Ω`;
+    document.getElementById('svg-p-label').textContent = `Power = ${watts} W`;
+    document.getElementById('power-display').textContent = `P = ${watts} W`;
+
+    // Scale lightbulb brightness smoothly (caps at 250W for full glow)
+    const intensity = Math.min(1, watts / 250);
+    const bulbHalo = document.getElementById('bulb-halo');
+    const bulbGlass = document.getElementById('bulb-glass');
+    const bulbFilament = document.getElementById('bulb-filament');
+
+    bulbHalo.setAttribute('opacity', intensity.toFixed(2));
+    bulbHalo.setAttribute('r', (24 + intensity * 32).toFixed(1));
+
+    if (watts > 0) {
+      bulbGlass.setAttribute('fill', `rgba(250, 204, 21, ${(0.25 + intensity * 0.65).toFixed(2)})`);
+      bulbGlass.setAttribute('stroke', '#ca8a04');
+      bulbFilament.setAttribute('stroke', '#854d0e');
+    } else {
+      bulbGlass.setAttribute('fill', '#e2e8f0');
+      bulbGlass.setAttribute('stroke', '#64748b');
+      bulbFilament.setAttribute('stroke', '#475569');
+    }
+
+    // Adjust resistor stroke width based on resistance
+    const resistor = document.getElementById('resistor-zigzag');
+    const thickness = Math.min(7, 2.5 + (r / 250));
+    resistor.setAttribute('stroke-width', thickness.toFixed(1));
+  }
+
+  function syncInput(id) {
+    const range = document.getElementById(`range-${id}`);
+    const num = document.getElementById(`num-${id}`);
+    num.value = range.value;
+    updateDiagramAndPower();
+  }
+
+  function syncSlider(id) {
+    const range = document.getElementById(`range-${id}`);
+    const num = document.getElementById(`num-${id}`);
+    const val = parseFloat(num.value);
+    if (!isNaN(val)) {
+      range.value = Math.min(Math.max(val, range.min), range.max);
+    }
+    updateDiagramAndPower();
+  }
+
+  function stepValue(id, delta) {
+    const num = document.getElementById(`num-${id}`);
+    const current = parseFloat(num.value) || 0;
+    const next = Math.max(0, +(current + delta).toFixed(4));
+    num.value = next;
+    syncSlider(id);
+  }
+
+  function calculate(target) {
+    const vInput = document.getElementById('num-v');
+    const iInput = document.getElementById('num-i');
+    const rInput = document.getElementById('num-r');
+    const statusText = document.getElementById('status-text');
+    const formulaDisplay = document.getElementById('formula-display');
+
+    const v = parseFloat(vInput.value);
+    const i = parseFloat(iInput.value);
+    const r = parseFloat(rInput.value);
+
+    if (target === 'v') {
+      if (isNaN(i) || isNaN(r)) {
+        statusText.textContent = "Enter valid numbers for I and R.";
+        return;
+      }
+      const res = formatNumber(i * r);
+      vInput.value = res;
+      syncSlider('v');
+      formulaDisplay.textContent = "V = I × R";
+      statusText.textContent = `Calculated V = ${res} V`;
+    } 
+    else if (target === 'i') {
+      if (isNaN(v) || isNaN(r)) {
+        statusText.textContent = "Enter valid numbers for V and R.";
+        return;
+      }
+      if (r === 0) {
+        statusText.textContent = "Resistance (R) cannot be 0.";
+        return;
+      }
+      const res = formatNumber(v / r);
+      iInput.value = res;
+      syncSlider('i');
+      formulaDisplay.textContent = "I = V / R";
+      statusText.textContent = `Calculated I = ${res} A`;
+    } 
+    else if (target === 'r') {
+      if (isNaN(v) || isNaN(i)) {
+        statusText.textContent = "Enter valid numbers for V and I.";
+        return;
+      }
+      if (i === 0) {
+        statusText.textContent = "Current (I) cannot be 0.";
+        return;
+      }
+      const res = formatNumber(v / i);
+      rInput.value = res;
+      syncSlider('r');
+      formulaDisplay.textContent = "R = V / I";
+      statusText.textContent = `Calculated R = ${res} Ω`;
+    }
+  }
+
+  // Initialize diagram and start animation loop
+  updateDiagramAndPower();
+  requestAnimationFrame(animateCircuit);
+</script>
+
+</body>
+</html>
