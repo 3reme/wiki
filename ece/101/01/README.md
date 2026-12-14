@@ -1,5 +1,9 @@
 # 101.01 - My First Breadboard
 
+[home](../../../README.md) - [ece](../../README.md) - [01](../README.md)
+
+## Intro
+
 Working with electrical circuits starts with building solderless breadboard circuits to understand the circuit basics before moving on to designing your own printed circuit boards (PCBs).
 
 ## 01 My First Breadboard

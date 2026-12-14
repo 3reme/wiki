@@ -5,7 +5,7 @@
 ## Table of Contents (TOC)
 
 - [101 Electrical Circuit Prototyping](101/README.md)
-    - 01 My First Breadboard
+    - [01 My First Breadboard](101/01/README.md)
         - 01 My First Breadboard
         - 02 Current and Voltage
         - 03 Resistance
