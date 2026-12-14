@@ -1,8 +1,8 @@
-# 3reme - wiki - Electrical and Computer Engineering - 101.01 - My First Breadboard
+# 3reme - wiki - Electrical and Computer Engineering - 101.01
 
 [home](../../../README.md) - [ece](../../README.md) - [101](../README.md) - 01
 
-## Intro
+## 101.01 - My First Breadboard
 
 Working with electrical circuits starts with building solderless breadboard circuits to understand the circuit basics before moving on to designing your own printed circuit boards (PCBs).
 
@@ -16,9 +16,13 @@ If you built a simple breadboard circuit with a 9V 800mAh battery directly conne
 
 [Open the Ohm's Law simulator](./ohms-law-simulator.html)
 
-## 02 What is Current and Voltage
+## 02 What is Current
+
+Current and Voltage
 
 ## 03 What is Resistance
+
+Resistance and Resistors
 
 ## 04 Ohm's Law
 
