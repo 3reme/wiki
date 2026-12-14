@@ -1,6 +1,6 @@
 # 101.01 - My First Breadboard
 
-[home](../../../README.md) - [ece](../../README.md) - [01](../README.md)
+[home](../../../README.md) - [ece](../../README.md) - [101](../README.md) - 01
 
 ## Intro
 
